@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
-import { CalendarClock, Play, Star, XCircle } from 'lucide-react'
+import { CalendarClock, Play, RotateCcw, Star, XCircle } from 'lucide-react'
+import { SkyPageHead } from '../components/Shell'
 import { isDue } from '../core/srs'
 import type { DrillSnapshot } from '../core/store'
 import type { Question } from '../core/types'
@@ -38,12 +39,11 @@ export function ReviewPage({
 
   return (
     <div className="nd-stack">
-      <div className="nd-page-head">
-        <h1 className="nd-page-title">復習・弱点克服</h1>
-        <p className="nd-page-lead">
-          間隔反復（1日後 → 3日後 → 7日後 → 16日後 → 35日後）で、忘れかけた問題をちょうど良いタイミングで復習できます。
-        </p>
-      </div>
+      <SkyPageHead
+        icon={<RotateCcw size={28} />}
+        title="復習・弱点克服"
+        lead="間隔反復（1日後 → 3日後 → 7日後 → 16日後 → 35日後）で、忘れかけた問題をちょうど良いタイミングで復習できます。"
+      />
 
       <div className="nd-grid nd-grid--3">
         <section className="nd-card nd-stack" style={{ gap: 12 }}>

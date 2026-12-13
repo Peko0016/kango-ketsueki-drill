@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, Copy, Download, Trash2, Upload } from 'lucide-react'
+import { Check, Copy, Download, Settings, Trash2, Upload } from 'lucide-react'
+import { SkyPageHead } from '../components/Shell'
 import { decodeBackup, encodeBackup, type DrillSnapshot } from '../core/store'
 import type { ThemeMode } from '../core/types'
 
@@ -45,13 +46,12 @@ export function SettingsPage({
   }
 
   return (
-    <div className="nd-stack" style={{ maxWidth: 720, margin: '0 auto' }}>
-      <div className="nd-page-head">
-        <h1 className="nd-page-title">設定・データ引き継ぎ</h1>
-        <p className="nd-page-lead">
-          画面の明るさ・効果音・学習データのバックアップ管理を行えます。
-        </p>
-      </div>
+    <div className="nd-stack" style={{ maxWidth: 740, margin: '0 auto' }}>
+      <SkyPageHead
+        icon={<Settings size={28} />}
+        title="設定・データ引き継ぎ"
+        lead="画面の明るさ・効果音・学習データのバックアップ管理を行えます。"
+      />
 
       <section className="nd-card nd-stack" style={{ gap: 12 }}>
         <h2 style={{ fontSize: 17, margin: 0, color: 'var(--ink-strong)' }}>画面の明るさ</h2>

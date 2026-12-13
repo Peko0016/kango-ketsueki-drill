@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Clock, Flag, Play, RotateCcw, XCircle } from 'lucide-react'
+import { CheckCircle2, ClipboardCheck, Clock, Flag, Play, RotateCcw, XCircle } from 'lucide-react'
+import { SkyPageHead } from '../components/Shell'
 import { shuffleQuestions } from '../core/picker'
 import type { DrillSnapshot } from '../core/store'
 import type { Domain, GlossaryTerm, MockRecord, Question } from '../core/types'
@@ -96,12 +97,11 @@ export function MockPage({
   if (!session) {
     return (
       <div className="nd-stack">
-        <div className="nd-page-head">
-          <h1 className="nd-page-title">模擬試験モード</h1>
-          <p className="nd-page-lead">
-            本番と同様に最後まで解いてから一括採点します。試験後は全問の詳しい解説と弱点分析を確認できます。
-          </p>
-        </div>
+        <SkyPageHead
+          icon={<ClipboardCheck size={28} />}
+          title="模擬試験モード"
+          lead="本番と同様に最後まで解いてから一括採点します。試験後は全問の詳しい解説と弱点分析を確認できます。"
+        />
 
         <div className="nd-grid nd-grid--2">
           {[

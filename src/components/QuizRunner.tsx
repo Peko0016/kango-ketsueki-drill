@@ -12,6 +12,7 @@ import {
 import { playFeedbackSound } from '../core/sound'
 import type { Domain, GlossaryTerm, Question, StudyNote } from '../core/types'
 import { AnswerSparks } from './AnswerSparks'
+import { HorizonEmblem, SkyClouds } from './MedicalArt'
 import { NoteSheetModal } from './NoteSheetModal'
 import { RichText } from './TermTip'
 
@@ -135,84 +136,98 @@ export function QuizRunner({
     const wrongList = results.filter((r) => !r.right).map((r) => r.q)
 
     return (
-      <div className="nd-card nd-stack" style={{ maxWidth: 720, margin: '0 auto' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-          <div>
-            <span className="nd-badge nd-badge--primary">演習完了</span>
-            <h2 style={{ fontSize: 22, margin: '8px 0 4px', color: 'var(--ink-strong)' }}>{title}</h2>
-          </div>
-          <div style={{ textAlign: 'right' }}>
-            <div className="num" style={{ fontSize: 32, fontWeight: 800, color: pct >= 70 ? 'var(--ok)' : 'var(--primary)' }}>
-              {rightCount} / {total}
-            </div>
-            <div className="num" style={{ fontSize: 13, color: 'var(--ink-3)' }}>
-              正答率 {pct}%
-            </div>
-          </div>
-        </div>
-
-        <div className="nd-bar" style={{ height: 12 }}>
-          <span className="nd-bar__ok" style={{ width: `${pct}%` }} />
-          <span className="nd-bar__warn" style={{ width: `${100 - pct}%` }} />
-        </div>
-
-        {wrongList.length > 0 ? (
-          <div style={{ display: 'grid', gap: 8 }}>
-            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-2)' }}>
-              今回まちがえた問題（{wrongList.length}問）
-            </div>
-            {wrongList.map((wq) => (
-              <div
-                key={wq.id}
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: 'var(--r-md)',
-                  background: 'var(--surface-2)',
-                  border: '1px solid var(--line)',
-                  fontSize: 14,
-                }}
-              >
-                <div style={{ fontWeight: 600, color: 'var(--ink-strong)', marginBottom: 4 }}>
-                  {wq.stem.slice(0, 90)}
-                  {wq.stem.length > 90 ? '…' : ''}
-                </div>
-                <div style={{ fontSize: 13, color: 'var(--ok)' }}>要点: {wq.point}</div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="nd-verdict__banner is-ok" style={{ marginBottom: 0 }}>
-            <span>全問正解です！間隔反復の復習ボックスが引き上がりました。</span>
-            <CheckCircle2 size={20} />
-          </div>
-        )}
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, paddingTop: 4 }}>
-          {wrongList.length > 0 && (
-            <button
-              type="button"
-              className="nd-btn nd-btn--primary"
-              onClick={() => {
-                setRetryPool(wrongList)
-                setIdx(0)
-                setPicked([])
-                setRevealed(false)
-                setResults([])
-                setStreak(0)
-              }}
-            >
-              <RotateCcw size={16} />
-              間違えた{wrongList.length}問だけ解き直す
-            </button>
-          )}
-          {onRestartMore && (
-            <button type="button" className="nd-btn" onClick={onRestartMore}>
-              続けて新しいセットを解く
-            </button>
-          )}
-          <button type="button" className="nd-btn" onClick={onExit}>
-            単元・ホームに戻る
+      <div className="nd-quiz-shell">
+        <div className="nd-quiz-bar">
+          <button type="button" className="nd-quiz-bar__pill" onClick={onExit}>
+            <ArrowLeft size={14} />
+            戻る
           </button>
+          <h1 className="nd-quiz-bar__title">{title}</h1>
+        </div>
+
+        <div className="nd-quiz-stage">
+          <div className="nd-quiz-card nd-stack" style={{ maxWidth: 720, margin: '12px auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+              <div>
+                <span className="nd-badge nd-badge--primary">演習完了</span>
+                <h2 style={{ fontSize: 22, margin: '8px 0 4px', color: 'var(--ink-strong)' }}>{title}</h2>
+              </div>
+              <div style={{ textAlign: 'right' }}>
+                <div className="num" style={{ fontSize: 34, fontWeight: 700, color: pct >= 70 ? 'var(--ok)' : 'var(--primary)' }}>
+                  {rightCount} / {total}
+                </div>
+                <div className="num" style={{ fontSize: 13, color: 'var(--ink-3)' }}>
+                  正答率 {pct}%
+                </div>
+              </div>
+            </div>
+
+            <div className="nd-bar" style={{ height: 10 }}>
+              <span className="nd-bar__ok" style={{ width: `${pct}%` }} />
+              <span className="nd-bar__warn" style={{ width: `${100 - pct}%` }} />
+            </div>
+
+            {wrongList.length > 0 ? (
+              <div style={{ display: 'grid', gap: 8 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-2)' }}>
+                  今回まちがえた問題（{wrongList.length}問）
+                </div>
+                {wrongList.map((wq) => (
+                  <div
+                    key={wq.id}
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--surface-2)',
+                      border: '1px solid var(--line)',
+                      fontSize: 14,
+                    }}
+                  >
+                    <div style={{ fontWeight: 700, color: 'var(--ink-strong)', marginBottom: 4 }}>
+                      {wq.stem.slice(0, 90)}
+                      {wq.stem.length > 90 ? '…' : ''}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--ok)' }}>ここがポイント: {wq.point}</div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="nd-verdict is-ok" style={{ boxShadow: 'none', border: '1px solid var(--ok-line)', background: 'var(--ok-soft)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--ok)', fontWeight: 700 }}>
+                  <span>全問正解です！間隔反復の復習ボックスが進みました。</span>
+                  <CheckCircle2 size={20} />
+                </div>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              {wrongList.length > 0 && (
+                <button
+                  type="button"
+                  className="nd-btn nd-btn--primary nd-btn--pill"
+                  onClick={() => {
+                    setRetryPool(wrongList)
+                    setIdx(0)
+                    setPicked([])
+                    setRevealed(false)
+                    setResults([])
+                    setStreak(0)
+                  }}
+                >
+                  <RotateCcw size={16} />
+                  間違えた{wrongList.length}問だけ解き直す
+                </button>
+              )}
+              {onRestartMore && (
+                <button type="button" className="nd-btn nd-btn--pill" style={{ minHeight: 48, padding: '0 22px' }} onClick={onRestartMore}>
+                  続けて新しいセットを解く
+                </button>
+              )}
+              <button type="button" className="nd-btn" onClick={onExit}>
+                戻る
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     )
@@ -226,32 +241,54 @@ export function QuizRunner({
   const isRight = revealed && setsEqual(picked, correctIndices)
 
   return (
-    <div className="nd-stack">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" className="nd-btn nd-btn--sm" onClick={onExit}>
-          <ArrowLeft size={16} />
-          戻る
+    <div className="nd-quiz-shell">
+      <div className="nd-quiz-bar">
+        <button type="button" className="nd-quiz-bar__pill" onClick={onExit}>
+          <ArrowLeft size={14} />
+          やめる
         </button>
-        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-2)' }}>{title}</div>
-        <div className="num" style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-strong)' }}>
-          {idx + 1} / {activeQuestions.length}
-        </div>
+        <h1 className="nd-quiz-bar__title">{title}</h1>
+        <span className="nd-quiz-bar__spacer" aria-hidden="true" />
+        {linkedNote && (
+          <button
+            type="button"
+            className="nd-quiz-bar__pill"
+            onClick={() => setActiveNote(linkedNote)}
+          >
+            <BookOpen size={14} />
+            要点ノート
+          </button>
+        )}
+        <button
+          type="button"
+          className="nd-quiz-bar__pill"
+          aria-label={isStarred ? 'ブックマークを解除' : 'ブックマークに登録'}
+          aria-pressed={isStarred}
+          onClick={() => onToggleBookmark(q.id)}
+        >
+          <Star
+            size={14}
+            fill={isStarred ? 'var(--amber)' : 'none'}
+            color={isStarred ? 'var(--warn)' : 'currentColor'}
+          />
+          {isStarred ? '保存済' : '保存'}
+        </button>
       </div>
 
-      <div className="nd-bar" style={{ height: 6 }}>
-        <span
-          className="nd-bar__ok"
-          style={{ width: `${((idx + (revealed ? 1 : 0)) / activeQuestions.length) * 100}%` }}
-        />
-      </div>
-
-      <div className={`nd-quiz-layout ${revealed ? 'has-feedback' : ''}`}>
-        <section className="nd-card">
-          <div className="nd-quiz-topbar">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-              <span className="nd-badge nd-badge--primary">{q.category}</span>
-              {q.type === 'multi' && <span className="nd-badge nd-badge--warn">2つ選択</span>}
-              {dom && <span className="nd-badge">{dom.shortTitle}</span>}
+      <div className="nd-quiz-stage">
+        <div className="nd-quiz-grid">
+          <section className="nd-quiz-card">
+            <div className="nd-quiz-topbar">
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                <span className="nd-badge nd-badge--primary">{q.category}</span>
+                {q.type === 'multi' && <span className="nd-badge nd-badge--warn">2つ選択</span>}
+                {dom && <span className="nd-badge">{dom.shortTitle}</span>}
+                {revealed && (
+                  <span className={`nd-badge ${isRight ? 'nd-badge--ok' : 'nd-badge--bad'}`}>
+                    {isRight ? '正解' : '不正解'}
+                  </span>
+                )}
+              </div>
               {streak >= 2 && (
                 <span className="nd-streak num">
                   <Flame size={14} />
@@ -259,134 +296,139 @@ export function QuizRunner({
                 </span>
               )}
             </div>
-            <button
-              type="button"
-              className="nd-icon-btn"
-              style={{ width: 40, height: 40 }}
-              aria-label={isStarred ? 'ブックマークを解除' : 'ブックマークに登録'}
-              aria-pressed={isStarred}
-              onClick={() => onToggleBookmark(q.id)}
-            >
-              <Star
-                size={18}
-                fill={isStarred ? 'var(--spark-a)' : 'none'}
-                color={isStarred ? 'var(--warn)' : 'currentColor'}
-              />
-            </button>
-          </div>
 
-          <p className="nd-stem">{q.stem}</p>
+            <p className="nd-stem">{q.stem}</p>
 
-          <div className="nd-opts" role="group" aria-label="選択肢">
-            {q.options.map((opt, oi) => {
-              const selected = picked.includes(oi)
-              const showRight = revealed && opt.correct && selected
-              const showMissed = revealed && opt.correct && !selected
-              const showWrong = revealed && !opt.correct && selected
-              const cls = [
-                'nd-opt',
-                selected && !revealed ? 'is-selected' : '',
-                showRight ? 'is-right' : '',
-                showMissed ? 'is-missed' : '',
-                showWrong ? 'is-wrong' : '',
-              ]
-                .filter(Boolean)
-                .join(' ')
+            <div className="nd-opts" role="group" aria-label="選択肢">
+              {q.options.map((opt, oi) => {
+                const selected = picked.includes(oi)
+                const showRight = revealed && opt.correct && selected
+                const showMissed = revealed && opt.correct && !selected
+                const showWrong = revealed && !opt.correct && selected
+                const cls = [
+                  'nd-opt',
+                  selected && !revealed ? 'is-selected' : '',
+                  showRight ? 'is-right' : '',
+                  showMissed ? 'is-missed' : '',
+                  showWrong ? 'is-wrong' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')
 
-              return (
-                <button
-                  key={oi}
-                  type="button"
-                  className={cls}
-                  disabled={revealed}
-                  onClick={() => chooseOption(oi)}
-                >
-                  <AnswerSparks active={showRight && isRight} />
-                  <div className="nd-opt__head">
-                    <span className="nd-opt__num num">{oi + 1}</span>
-                    <span className="nd-opt__text">{opt.text}</span>
-                  </div>
-                  {revealed && (
-                    <div className="nd-opt__why">
-                      {opt.correct ? (
-                        <CheckCircle2 size={16} color="var(--ok)" style={{ flex: 'none', marginTop: 3 }} />
-                      ) : (
-                        <XCircle size={16} color="var(--bad)" style={{ flex: 'none', marginTop: 3 }} />
-                      )}
-                      <span>
-                        <RichText text={opt.why} terms={terms} />
-                      </span>
+                return (
+                  <button
+                    key={oi}
+                    type="button"
+                    className={cls}
+                    disabled={revealed}
+                    onClick={() => chooseOption(oi)}
+                  >
+                    <AnswerSparks active={showRight && isRight} />
+                    <div className="nd-opt__head">
+                      <span className="nd-opt__num num">{oi + 1}</span>
+                      <span className="nd-opt__text">{opt.text}</span>
                     </div>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-
-          {!revealed && q.type === 'multi' && (
-            <div style={{ marginTop: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 13.5, color: 'var(--ink-3)' }}>
-                2つ選んで「答え合わせ」を押してください（選択中: {picked.length}/2）
-              </span>
-              <button
-                type="button"
-                className="nd-btn nd-btn--primary"
-                disabled={picked.length !== 2}
-                onClick={() => submitAnswer(picked)}
-              >
-                答え合わせ
-              </button>
+                    {revealed && (
+                      <div className="nd-opt__why">
+                        {opt.correct ? (
+                          <CheckCircle2 size={16} color="var(--ok)" style={{ flex: 'none', marginTop: 3 }} />
+                        ) : (
+                          <XCircle size={16} color="var(--bad)" style={{ flex: 'none', marginTop: 3 }} />
+                        )}
+                        <span>
+                          <RichText text={opt.why} terms={terms} />
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                )
+              })}
             </div>
-          )}
-        </section>
+          </section>
 
-        {revealed && (
-          <aside className="nd-verdict" aria-live="polite">
-            <div className={`nd-verdict__banner ${isRight ? 'is-ok' : 'is-bad'}`}>
-              <span>{isRight ? '正解！' : '不正解'}</span>
-              {isRight ? <CheckCircle2 size={22} /> : <XCircle size={22} />}
-            </div>
-
-            <div className="nd-explain-box">
-              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-2)', marginBottom: 6 }}>
-                詳しい解説（点線付きの用語はタップで意味を表示）
+          {revealed ? (
+            <aside className={`nd-verdict ${isRight ? 'is-ok' : 'is-bad'}`} aria-live="polite">
+              <div className="nd-verdict__head">
+                <span className="nd-verdict__word">{isRight ? '正解' : '不正解'}</span>
+                {isRight ? (
+                  <CheckCircle2 size={28} color="var(--ok)" />
+                ) : (
+                  <XCircle size={28} color="var(--bad)" />
+                )}
               </div>
-              <RichText text={q.explain} terms={terms} />
-            </div>
 
-            <div className="nd-point-box">
-              <div className="nd-point-box__label">国試のポイント</div>
-              <p className="nd-point-box__text">{q.point}</p>
-            </div>
+              <div className="nd-point-box">
+                <div className="nd-point-box__label">ここがポイント</div>
+                <p className="nd-point-box__text">{q.point}</p>
+              </div>
 
-            <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginBottom: 14 }}>
-              根拠スライド: {q.slideTitles.join(' / ')}（{q.sourceFiles.join(', ')}）
-            </div>
+              <div className="nd-explain-box">
+                <RichText text={q.explain} terms={terms} />
+              </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ fontSize: 12.5, color: 'var(--ink-3)', marginBottom: linkedNote ? 12 : 0 }}>
+                根拠: {q.slideTitles.join(' / ')}（{q.sourceFiles.join(', ')}）
+              </div>
+
               {linkedNote && (
                 <button
                   type="button"
                   className="nd-btn nd-btn--sm"
                   onClick={() => setActiveNote(linkedNote)}
                 >
-                  <BookOpen size={16} />
-                  要点ノートを見る
+                  <BookOpen size={15} />
+                  この内容の要点ノートを見る
                 </button>
               )}
-              <button
-                type="button"
-                className="nd-btn nd-btn--primary"
-                style={{ flex: 1 }}
-                onClick={goNext}
-              >
-                {idx + 1 >= activeQuestions.length ? '結果を見る' : '次の問題へ'}
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </aside>
-        )}
+            </aside>
+          ) : (
+            <aside className="nd-verdict--wait" aria-hidden="true">
+              <SkyClouds />
+              <HorizonEmblem compact />
+              <p style={{ position: 'relative', zIndex: 1, margin: 0, fontSize: 13.5, color: 'var(--ink-3)', fontWeight: 700 }}>
+                {q.type === 'multi'
+                  ? '2つ選んで下の「答え合わせ」を押してください'
+                  : '選択肢を選ぶと、ここに解説が出ます'}
+              </p>
+            </aside>
+          )}
+        </div>
       </div>
+
+      <footer className="nd-quiz-foot">
+        <div className="nd-quiz-foot__inner">
+          <span className="num" style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-2)' }}>
+            {idx + 1} / {activeQuestions.length} 問
+            {q.type === 'multi' && !revealed ? `（選択中 ${picked.length}/2）` : ''}
+          </span>
+
+          {!revealed && q.type === 'multi' ? (
+            <button
+              type="button"
+              className="nd-btn nd-btn--primary nd-btn--pill"
+              disabled={picked.length !== 2}
+              onClick={() => submitAnswer(picked)}
+            >
+              答え合わせ
+              <kbd>Enter</kbd>
+            </button>
+          ) : revealed ? (
+            <button
+              type="button"
+              className="nd-btn nd-btn--primary nd-btn--pill"
+              onClick={goNext}
+            >
+              {idx + 1 >= activeQuestions.length ? '結果を見る' : '次の問題へ'}
+              <ArrowRight size={16} />
+              <kbd>Enter</kbd>
+            </button>
+          ) : (
+            <span style={{ fontSize: 13, color: 'var(--ink-3)' }}>
+              1〜{q.options.length}キーでも選択できます
+            </span>
+          )}
+        </div>
+      </footer>
 
       <NoteSheetModal note={activeNote} onClose={() => setActiveNote(null)} />
     </div>

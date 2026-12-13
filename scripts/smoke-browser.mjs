@@ -5,6 +5,8 @@ import { chromium } from 'playwright-core'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const DIST = path.join(ROOT, 'dist')
+const SHOTS = path.join(ROOT, 'data-raw', 'shots')
+fs.mkdirSync(SHOTS, { recursive: true })
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -49,33 +51,38 @@ try {
   page.on('pageerror', (err) => errors.push(`mobile pageerror: ${err.message}`))
 
   await page.goto(baseUrl, { waitUntil: 'networkidle' })
+  await page.locator('.nd-horizon').waitFor()
+  await page.screenshot({ path: path.join(SHOTS, 'home-mobile.png'), fullPage: false })
+
   const hOverflowMobile = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   if (hOverflowMobile) errors.push('Mobile home has horizontal overflow')
 
   // Answer 1 quick question and verify inline per-option why + explain + point + note modal
-  await page.getByRole('button', { name: 'おまかせ10問を解く' }).click()
+  await page.locator('.nd-today .nd-btn--primary').click()
   await page.locator('.nd-opt').first().waitFor()
   const isMulti = await page.locator('.nd-badge', { hasText: '2つ選択' }).count()
   if (isMulti > 0) {
     await page.locator('.nd-opt').nth(0).click()
     await page.locator('.nd-opt').nth(1).click()
-    await page.getByRole('button', { name: '答え合わせ' }).click()
+    await page.getByRole('button', { name: /答え合わせ/ }).click()
   } else {
     await page.locator('.nd-opt').nth(0).click()
   }
   await page.locator('.nd-verdict').waitFor()
+  await page.screenshot({ path: path.join(SHOTS, 'quiz-after-mobile.png'), fullPage: false })
+
   const whyCount = await page.locator('.nd-opt__why').count()
   if (whyCount < 4) errors.push(`Expected >=4 inline .nd-opt__why explanations, got ${whyCount}`)
-  await page.getByRole('button', { name: '要点ノートを見る' }).click()
+
+  await page.getByRole('button', { name: 'この内容の要点ノートを見る' }).click()
   await page.locator('.nd-modal').waitFor()
   await page.getByRole('button', { name: '問題に戻る' }).click()
 
-  // Check overflow on quiz view
   const hOverflowQuiz = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   if (hOverflowQuiz) errors.push('Mobile quiz view has horizontal overflow')
 
   // Test Notes search ('フェリチン')
-  await page.getByRole('button', { name: '戻る' }).click()
+  await page.getByRole('button', { name: 'やめる' }).click()
   await page.locator('.nd-bottom-nav__btn', { hasText: 'ノート' }).click()
   await page.locator('input[type="search"]').fill('フェリチン')
   const noteCount = await page.locator('article.nd-card').count()
@@ -105,7 +112,7 @@ try {
 
   await mobileCtx.close()
 
-  // 2. Desktop viewport (1440x800) + Practice multi-choice test
+  // 2. Desktop viewport (1440x800) + screenshots
   const desktopCtx = await browser.newContext({ viewport: { width: 1440, height: 800 } })
   const dpage = await desktopCtx.newPage()
   dpage.on('console', (m) => {
@@ -113,16 +120,29 @@ try {
   })
   dpage.on('pageerror', (err) => errors.push(`desktop pageerror: ${err.message}`))
 
+  await dpage.goto(baseUrl, { waitUntil: 'networkidle' })
+  await dpage.locator('.nd-horizon').waitFor()
+  await dpage.screenshot({ path: path.join(SHOTS, 'home-desktop.png'), fullPage: true })
+  const hOverflowHomeDesktop = await dpage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
+  if (hOverflowHomeDesktop) errors.push('Desktop home has horizontal overflow')
+
   await dpage.goto(`${baseUrl}#/practice`, { waitUntil: 'networkidle' })
+  await dpage.locator('.nd-prac-hero').waitFor()
+  await dpage.screenshot({ path: path.join(SHOTS, 'practice-desktop.png'), fullPage: false })
   const hOverflowDesktop = await dpage.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)
   if (hOverflowDesktop) errors.push('Desktop practice has horizontal overflow')
 
   await dpage.getByRole('button', { name: '5肢択二（2つ選べ）' }).click()
-  await dpage.getByRole('button', { name: 'おまかせ10問' }).click()
+  await dpage.getByRole('button', { name: 'おまかせ10問を始める' }).click()
+  await dpage.locator('.nd-verdict--wait').waitFor()
+  await dpage.screenshot({ path: path.join(SHOTS, 'quiz-before-desktop.png'), fullPage: false })
+
   await dpage.locator('.nd-opt').nth(0).click()
   await dpage.locator('.nd-opt').nth(1).click()
-  await dpage.getByRole('button', { name: '答え合わせ' }).click()
+  await dpage.getByRole('button', { name: /答え合わせ/ }).click()
   await dpage.locator('.nd-verdict').waitFor()
+  await dpage.screenshot({ path: path.join(SHOTS, 'quiz-after-desktop.png'), fullPage: false })
+
   const multiWhyCount = await dpage.locator('.nd-opt__why').count()
   if (multiWhyCount !== 5) errors.push(`Expected 5 .nd-opt__why on multi question, got ${multiWhyCount}`)
 
@@ -137,4 +157,4 @@ if (errors.length > 0) {
   for (const e of errors) console.error(' - ' + e)
   process.exit(1)
 }
-console.log('BROWSER SMOKE TEST PASSED: mobile (390x844) & desktop (1440x800), 0 console/page errors, 0 horizontal overflow, all core flows verified!')
+console.log('BROWSER SMOKE TEST PASSED & 6 SCREENSHOTS SAVED!')

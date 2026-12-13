@@ -92,9 +92,57 @@ export function applyTheme(theme: ThemeMode) {
   root.setAttribute('data-theme', resolved)
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) {
-    const color = resolved === 'dark' ? '#0e141b' : resolved === 'dim' ? '#1c2430' : '#f6f8fb'
+    const color = resolved === 'dark' ? '#0f1520' : resolved === 'dim' ? '#1a2230' : '#f7f8fb'
     meta.setAttribute('content', color)
   }
+}
+
+export function computeLevelAndStreak(snap: DrillSnapshot, now = new Date()) {
+  let totalCorrect = 0
+  for (const log of Object.values(snap.qlogs)) {
+    totalCorrect += log.ok
+  }
+  let cardsReviewed = 0
+  for (const c of Object.values(snap.cards)) {
+    cardsReviewed += c.n
+  }
+  const exp = totalCorrect * 20 + cardsReviewed * 5
+  const level = Math.floor(exp / 100) + 1
+  const levelPct = exp % 100
+  const toNext = 100 - levelPct
+  const rankLabel =
+    level >= 25
+      ? '臨床エキスパート'
+      : level >= 15
+        ? '国試合格圏'
+        : level >= 8
+          ? '血液マスター'
+          : level >= 3
+            ? '病棟ルーキー'
+            : '見習いナース'
+
+  // Consecutive days ending today (or yesterday if not answered yet today)
+  let streak = 0
+  const todayStr = localDateKey(now)
+  const startOffset = (snap.daily[todayStr]?.answered ?? 0) > 0 ? 0 : 1
+  for (let i = startOffset; i < 365; i++) {
+    const d = new Date(now)
+    d.setDate(d.getDate() - i)
+    const k = localDateKey(d)
+    if ((snap.daily[k]?.answered ?? 0) > 0) streak++
+    else break
+  }
+
+  return { exp, level, levelPct, toNext, rankLabel, streak }
+}
+
+export function daysUntilExam(examDate?: string, now = new Date()): number | null {
+  if (!examDate) return null
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(examDate)
+  if (!m) return null
+  const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  return Math.round((target.getTime() - today.getTime()) / 86_400_000)
 }
 
 export function recordQuestionAttempt(

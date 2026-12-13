@@ -100,6 +100,8 @@ export interface StudyPrefs {
   theme: ThemeMode
   sound: boolean
   lineBannerDismissed: boolean
+  examDate?: string
+  displayName?: string
 }
 
 export interface DailyProgress {

@@ -10,7 +10,8 @@ html {
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.7;
+  letter-spacing: 0.03em;
 }
 
 body {
@@ -27,6 +28,7 @@ textarea,
 select {
   font: inherit;
   color: inherit;
+  letter-spacing: inherit;
 }
 
 button {
@@ -34,7 +36,7 @@ button {
 }
 
 a {
-  color: var(--primary);
+  color: var(--accent);
   text-decoration: none;
 }
 
@@ -53,8 +55,8 @@ ol {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--primary);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent);
 }
 
 .num {

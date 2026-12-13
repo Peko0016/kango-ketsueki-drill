@@ -15,7 +15,7 @@ import {
   savePrefs,
   type DrillSnapshot,
 } from './core/store'
-import type { MockRecord, Question, ThemeMode } from './core/types'
+import type { MockRecord, Question, StudyPrefs, ThemeMode } from './core/types'
 import { CARDS, DOMAINS, NOTES, QUESTIONS, TERMS } from './data'
 import { CardsPage } from './pages/CardsPage'
 import { HomePage } from './pages/HomePage'
@@ -150,6 +150,14 @@ export function App() {
     })
   }
 
+  const handleUpdatePrefs = (patch: Partial<StudyPrefs>) => {
+    setSnapshot((prev) => {
+      const prefs = { ...prev.prefs, ...patch }
+      savePrefs(prefs)
+      return { ...prev, prefs }
+    })
+  }
+
   return (
     <Shell
       route={route}
@@ -159,14 +167,9 @@ export function App() {
       sound={snapshot.prefs.sound}
       onToggleSound={handleToggleSound}
       dueCount={dueCount}
+      inQuiz={Boolean(quizSession)}
       showLineNotice={isLineUA && !snapshot.prefs.lineBannerDismissed}
-      onDismissLineNotice={() =>
-        setSnapshot((prev) => {
-          const prefs = { ...prev.prefs, lineBannerDismissed: true }
-          savePrefs(prefs)
-          return { ...prev, prefs }
-        })
-      }
+      onDismissLineNotice={() => handleUpdatePrefs({ lineBannerDismissed: true })}
     >
       {quizSession ? (
         <QuizRunner
@@ -202,6 +205,7 @@ export function App() {
             const pool = QUESTIONS.filter((q) => q.domainId === domainId)
             startQuiz(`${dom?.shortTitle ?? '単元'}（弱点優先10問）`, pool, 'smart10')
           }}
+          onUpdatePrefs={handleUpdatePrefs}
           onNavigate={navigate}
         />
       ) : route === 'practice' ? (

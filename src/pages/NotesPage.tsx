@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Play, Search } from 'lucide-react'
+import { BookOpen, Play, Search } from 'lucide-react'
+import { SkyPageHead } from '../components/Shell'
 import type { Domain, GlossaryTerm, StudyNote } from '../core/types'
 
 export function NotesPage({
@@ -46,12 +47,11 @@ export function NotesPage({
 
   return (
     <div className="nd-stack">
-      <div className="nd-page-head">
-        <h1 className="nd-page-title">要点ノート＆用語検索</h1>
-        <p className="nd-page-lead">
-          全63枚の授業プリントを単元ごとに整理しています。検査値・鑑別表・薬剤名・手書きメモをキーワード検索できます。
-        </p>
-      </div>
+      <SkyPageHead
+        icon={<BookOpen size={28} />}
+        title="要点ノート＆用語検索"
+        lead="全63枚の授業プリントを単元ごとに整理しています。検査値・鑑別表・薬剤名・手書きメモをキーワード検索できます。"
+      />
 
       <div style={{ position: 'relative' }}>
         <Search

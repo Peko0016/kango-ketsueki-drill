@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Check, Eye, RotateCcw } from 'lucide-react'
+import { Check, Eye, Layers, RotateCcw } from 'lucide-react'
+import { SkyPageHead } from '../components/Shell'
 import { cardDue } from '../core/srs'
 import type { DrillSnapshot } from '../core/store'
 import type { Domain, Flashcard } from '../core/types'
@@ -42,13 +43,12 @@ export function CardsPage({
   }
 
   return (
-    <div className="nd-stack" style={{ maxWidth: 740, margin: '0 auto' }}>
-      <div className="nd-page-head">
-        <h1 className="nd-page-title">暗記カード（基準値・鑑別・薬剤）</h1>
-        <p className="nd-page-lead">
-          カードをタップして裏返し、「覚えた」または「まだ」を記録します。
-        </p>
-      </div>
+    <div className="nd-stack" style={{ maxWidth: 760, margin: '0 auto' }}>
+      <SkyPageHead
+        icon={<Layers size={28} />}
+        title="暗記カード（基準値・鑑別・薬剤）"
+        lead="カードをタップして裏返し、「覚えた」または「まだ」を記録します。"
+      />
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center', justifyContent: 'space-between' }}>
         <select

@@ -14,17 +14,17 @@ import {
   X,
 } from 'lucide-react'
 import type { ThemeMode } from '../core/types'
+import { SkyClouds } from './MedicalArt'
 
 export type RouteId = 'home' | 'practice' | 'mock' | 'review' | 'cards' | 'notes' | 'settings'
 
 const DESKTOP_NAV: { id: RouteId; label: string; icon: typeof Home }[] = [
   { id: 'home', label: 'ホーム', icon: Home },
-  { id: 'practice', label: '単元別演習', icon: BookOpen },
+  { id: 'practice', label: '演習', icon: BookOpen },
   { id: 'mock', label: '模試', icon: ClipboardCheck },
   { id: 'review', label: '復習', icon: RotateCcw },
   { id: 'cards', label: '暗記カード', icon: Layers },
   { id: 'notes', label: '要点ノート', icon: BookOpen },
-  { id: 'settings', label: '設定', icon: Settings },
 ]
 
 const MOBILE_NAV: { id: RouteId; label: string; icon: typeof Home }[] = [
@@ -34,6 +34,29 @@ const MOBILE_NAV: { id: RouteId; label: string; icon: typeof Home }[] = [
   { id: 'review', label: '復習', icon: RotateCcw },
   { id: 'notes', label: 'ノート', icon: Layers },
 ]
+
+export function SkyPageHead({
+  icon,
+  title,
+  lead,
+}: {
+  icon: ReactNode
+  title: string
+  lead: string
+}) {
+  return (
+    <header className="nd-sky-head">
+      <SkyClouds />
+      <div className="nd-sky-head__orb" aria-hidden="true">
+        {icon}
+      </div>
+      <div className="nd-sky-head__copy">
+        <h1 className="nd-sky-head__title">{title}</h1>
+        <p className="nd-sky-head__lead">{lead}</p>
+      </div>
+    </header>
+  )
+}
 
 export function Shell({
   route,
@@ -45,6 +68,7 @@ export function Shell({
   dueCount,
   showLineNotice,
   onDismissLineNotice,
+  inQuiz = false,
   children,
 }: {
   route: RouteId
@@ -56,26 +80,24 @@ export function Shell({
   dueCount: number
   showLineNotice: boolean
   onDismissLineNotice: () => void
+  inQuiz?: boolean
   children: ReactNode
 }) {
   return (
-    <div className="nd-shell">
+    <div className={`nd-shell ${inQuiz ? 'is-quiz-mode' : ''}`}>
       <header className="nd-header">
         <div className="nd-header__inner">
           <button type="button" className="nd-brand" onClick={() => onNavigate('home')}>
-            <span className="nd-brand__mark" aria-hidden="true">
+            <span className="nd-brand__tile" aria-hidden="true">
               <Droplets size={18} />
             </span>
-            <span>
-              <span className="nd-brand__title">看護国試 血液・造血器ドリル</span>
-              <span className="nd-brand__sub">授業プリント63枚 完全準拠</span>
-            </span>
+            <span className="nd-brand__name">看護国試 血液・造血器ドリル</span>
           </button>
 
           <nav className="nd-nav-desktop" aria-label="メインナビゲーション">
             {DESKTOP_NAV.map((item) => {
               const Icon = item.icon
-              const active = route === item.id
+              const active = !inQuiz && route === item.id
               return (
                 <button
                   key={item.id}
@@ -83,10 +105,10 @@ export function Shell({
                   className={`nd-nav-btn ${active ? 'is-active' : ''}`}
                   onClick={() => onNavigate(item.id)}
                 >
-                  <Icon size={16} />
+                  <Icon size={15} />
                   <span>{item.label}</span>
                   {item.id === 'review' && dueCount > 0 && (
-                    <span className="nd-badge nd-badge--warn num">{dueCount}</span>
+                    <span className="nd-nav-badge num">{dueCount}</span>
                   )}
                 </button>
               )
@@ -101,7 +123,7 @@ export function Shell({
               title={sound ? '効果音オン' : '効果音オフ'}
               onClick={onToggleSound}
             >
-              {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
             </button>
             <button
               type="button"
@@ -110,23 +132,23 @@ export function Shell({
               title={`テーマ: ${theme}`}
               onClick={onToggleTheme}
             >
-              {theme === 'light' ? <Sun size={18} /> : <Moon size={18} />}
+              {theme === 'light' ? <Sun size={17} /> : <Moon size={17} />}
             </button>
             <button
               type="button"
-              className="nd-icon-btn"
+              className={`nd-icon-btn ${route === 'settings' ? 'is-active' : ''}`}
               aria-label="設定"
               title="設定・データ引き継ぎ"
               onClick={() => onNavigate('settings')}
             >
-              <Settings size={18} />
+              <Settings size={17} />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="nd-main">
-        {showLineNotice && (
+      <main className={inQuiz ? 'nd-main-quiz' : 'nd-main'}>
+        {!inQuiz && showLineNotice && (
           <div className="nd-line-tip" role="note">
             <div>
               <strong>LINE内ブラウザで開いています</strong>
@@ -137,7 +159,7 @@ export function Shell({
             <button
               type="button"
               className="nd-icon-btn"
-              style={{ width: 36, height: 36, flex: 'none' }}
+              style={{ width: 34, height: 34, flex: 'none' }}
               aria-label="案内を閉じる"
               onClick={onDismissLineNotice}
             >
@@ -148,26 +170,28 @@ export function Shell({
         {children}
       </main>
 
-      <nav className="nd-bottom-nav" aria-label="モバイルナビゲーション">
-        {MOBILE_NAV.map((item) => {
-          const Icon = item.icon
-          const active = route === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              className={`nd-bottom-nav__btn ${active ? 'is-active' : ''}`}
-              onClick={() => onNavigate(item.id)}
-            >
-              <Icon size={19} />
-              <span>
-                {item.label}
-                {item.id === 'review' && dueCount > 0 ? `(${dueCount})` : ''}
-              </span>
-            </button>
-          )
-        })}
-      </nav>
+      {!inQuiz && (
+        <nav className="nd-bottom-nav" aria-label="モバイルナビゲーション">
+          {MOBILE_NAV.map((item) => {
+            const Icon = item.icon
+            const active = route === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`nd-bottom-nav__btn ${active ? 'is-active' : ''}`}
+                onClick={() => onNavigate(item.id)}
+              >
+                <Icon size={19} />
+                <span>
+                  {item.label}
+                  {item.id === 'review' && dueCount > 0 ? `(${dueCount})` : ''}
+                </span>
+              </button>
+            )
+          })}
+        </nav>
+      )}
     </div>
   )
 }
